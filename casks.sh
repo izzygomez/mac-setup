@@ -21,6 +21,7 @@ casks_to_install=(
     'karabiner-elements'
     'maccy'
     'monero-wallet'
+    'monitorcontrol' # https://github.com/MonitorControl/MonitorControl
     'mullvad-vpn'
     'ngrok'
     'raspberry-pi-imager'
