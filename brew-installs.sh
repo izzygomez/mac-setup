@@ -558,6 +558,40 @@ if [[ $check_casks == y ]]; then
         echo
         echo $ICON_WARN$YELLOW$BOLD" Some casks in install list are not installed: "$CYAN${casks_in_install_list_not_installed[@]}$END
     fi
+
+    # Check for casks whose files were deleted outside brew (e.g. Gatekeeper's
+    # "Move to Trash"), which brew still lists as installed. An empty version
+    # dir or a dangling symlink into /Applications means files are gone.
+    casks_with_missing_files=()
+    caskroom=$(brew --caskroom)
+    for c in ${brew_list_cask[@]}; do
+        # Get the cask's newest version dir & everything in it.
+        # N: no error if nothing matches
+        # /: dirs only
+        # om: newest first
+        # D: include dotfiles
+        version_dirs=("$caskroom/$c"/*(N/om))
+        cask_files=("${version_dirs[1]}"/*(ND))
+        if [[ ${#version_dirs[@]} -eq 0 || ${#cask_files[@]} -eq 0 ]]; then
+            casks_with_missing_files+=($c)
+            continue
+        fi
+        # Flag the cask if any of its links points to a file that's gone.
+        # -L: is a link
+        # ! -e: its target doesn't exist
+        for f in ${cask_files[@]}; do
+            if [[ -L $f && ! -e $f ]]; then
+                casks_with_missing_files+=($c)
+                break
+            fi
+        done
+    done
+
+    if [[ -n $casks_with_missing_files ]]; then
+        echo
+        echo $ICON_WARN$YELLOW$BOLD" Some installed casks are missing their files: "$CYAN${casks_with_missing_files[@]}$END
+        echo $YELLOW$BOLD"Reinstall with: "$CYAN"brew reinstall --cask "${casks_with_missing_files[@]}$END
+    fi
 fi
 
 if [[ $check_packages == y ]]; then
