@@ -11,6 +11,10 @@ packages_to_install=(
     'eza'
     'fastfetch' # finally found out the the thing all of r/unixporn uses (used to use `neofetch`)
     'ffmpeg'
+    # the following fzf* packages are used in dotfiles/.../zshrc_macos to
+    # enhance tab completion in zsh
+    'fzf'     # https://github.com/junegunn/fzf
+    'fzf-tab' # https://github.com/Aloxaf/fzf-tab
     'gh'
     'git'
     'git-delta'       # nice tool for better git diffs
